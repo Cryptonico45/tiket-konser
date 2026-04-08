@@ -83,8 +83,8 @@ include '../includes/header.php';
 
 <div class="d-flex justify-content-between align-items-end mb-4">
     <div>
-        <h2 class="fw-800 mb-1 text-slate-800">Manajemen Konser</h2>
-        <p class="text-slate-500 mb-0">Kelola daftar event, artis, dan jadwal konser Anda.</p>
+        <h2 class="fw-800 mb-1 text-main text-uppercase ls-tight">Manajemen Konser</h2>
+        <p class="text-muted mb-0 small fw-600">Kelola daftar event, artis, dan jadwal konser Anda.</p>
     </div>
     <button class="btn btn-premium btn-premium-primary" data-bs-toggle="modal" data-bs-target="#concertModal">
         <i class="bi bi-plus-lg me-2"></i> Tambah Event
@@ -113,10 +113,10 @@ include '../includes/header.php';
             <tr>
                 <td>
                     <div class="d-flex align-items-center gap-3">
-                        <img src="../uploads/concert_posters/<?php echo $c['image']; ?>" class="rounded-3 shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                        <img src="../uploads/concert_posters/<?php echo $c['image']; ?>" class="rounded-4 shadow-sm border" style="width: 50px; height: 50px; object-fit: cover;">
                         <div>
-                            <div class="fw-bold text-slate-800"><?php echo htmlspecialchars($c['title']); ?></div>
-                            <small class="text-slate-500"><?php echo htmlspecialchars($c['artist']); ?></small>
+                            <div class="fw-bold text-main"><?php echo htmlspecialchars($c['title']); ?></div>
+                            <small class="text-muted fw-bold x-small text-uppercase ls-tight"><?php echo htmlspecialchars($c['artist']); ?></small>
                         </div>
                     </div>
                 </td>
@@ -135,9 +135,9 @@ include '../includes/header.php';
                 </td>
                 <td class="text-end">
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="tickets.php?concert_id=<?php echo $c['id']; ?>" class="btn btn-sm btn-light border-0 rounded-3 p-2" title="Kelola Tiket"><i class="bi bi-ticket-perforated"></i></a>
-                        <a href="concerts.php?edit=<?php echo $c['id']; ?>" class="btn btn-sm btn-light border-0 rounded-3 p-2 text-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
-                        <a href="concerts.php?delete=<?php echo $c['id']; ?>" class="btn btn-sm btn-light border-0 rounded-3 p-2 text-danger" onclick="return confirm('Hapus konser ini?')"><i class="bi bi-trash"></i></a>
+                        <a href="tickets.php?concert_id=<?php echo $c['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0" title="Kelola Tiket"><i class="bi bi-ticket-perforated"></i></a>
+                        <a href="concerts.php?edit=<?php echo $c['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0 text-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                        <a href="concerts.php?delete=<?php echo $c['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0 text-danger" onclick="return confirm('Hapus konser ini?')"><i class="bi bi-trash"></i></a>
                     </div>
                 </td>
             </tr>

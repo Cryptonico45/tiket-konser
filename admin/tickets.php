@@ -57,15 +57,15 @@ include '../includes/header.php';
 
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="concerts.php" class="text-decoration-none">Events</a></li>
-        <li class="breadcrumb-item active fw-bold text-dark"><?php echo htmlspecialchars($concert['title']); ?></li>
+        <li class="breadcrumb-item"><a href="concerts.php" class="text-decoration-none text-primary">Events</a></li>
+        <li class="breadcrumb-item active fw-bold text-white"><?php echo htmlspecialchars($concert['title']); ?></li>
     </ol>
 </nav>
 
 <div class="d-flex justify-content-between align-items-end mb-4">
     <div>
-        <h2 class="fw-800 mb-1">Tiket & Inventori</h2>
-        <p class="text-slate-500 mb-0">Atur kategori, harga, dan ketersediaan stok tiket.</p>
+        <h2 class="fw-800 mb-1 text-white text-uppercase ls-tight">Tiket & Inventori</h2>
+        <p class="text-muted mb-0 small fw-600">Atur kategori, harga, dan ketersediaan stok tiket.</p>
     </div>
     <button class="btn btn-premium btn-premium-primary" data-bs-toggle="modal" data-bs-target="#ticketModal">
         <i class="bi bi-plus-lg me-2"></i> Tambah Kategori
@@ -82,21 +82,21 @@ include '../includes/header.php';
 <div class="row g-4">
     <?php foreach ($categories as $cat): ?>
     <div class="col-md-4">
-        <div class="glass-card p-4 h-100 d-flex flex-column border-0 shadow-sm bg-white">
+        <div class="glass-card p-4 h-100 d-flex flex-column border-glass">
             <div class="mb-3">
                 <h5 class="fw-800 mb-1"><?php echo htmlspecialchars($cat['category_name']); ?></h5>
                 <div class="h4 fw-800 text-primary mb-0">Rp <?php echo number_format($cat['price'], 0, ',', '.'); ?></div>
             </div>
-            <div class="d-flex align-items-center gap-2 mb-4">
-                <div class="p-2 bg-light rounded-3 text-secondary"><i class="bi bi-box-seam"></i></div>
+            <div class="d-flex align-items-center gap-3 mb-4 bg-white bg-opacity-5 p-3 rounded-4 border-glass">
+                <div class="stat-icon-wrapper bg-indigo-light"><i class="bi bi-box-seam"></i></div>
                 <div>
                     <small class="text-muted d-block lh-1">Stok Tersedia</small>
                     <span class="fw-bold fs-5"><?php echo $cat['stock']; ?></span>
                 </div>
             </div>
-            <div class="mt-auto pt-3 border-top d-flex gap-2">
-                <a href="tickets.php?concert_id=<?php echo $concert_id; ?>&edit=<?php echo $cat['id']; ?>" class="btn btn-sm btn-light flex-fill rounded-pill py-2 fw-bold">Edit Detail</a>
-                <a href="tickets.php?concert_id=<?php echo $concert_id; ?>&delete=<?php echo $cat['id']; ?>" class="btn btn-sm btn-outline-danger px-3 rounded-pill" onclick="return confirm('Hapus kategori ini?')"><i class="bi bi-trash"></i></a>
+            <div class="mt-auto pt-3 border-top border-white border-opacity-10 d-flex gap-2">
+                <a href="tickets.php?concert_id=<?php echo $concert_id; ?>&edit=<?php echo $cat['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline flex-fill py-2 fw-bold">Edit Detail</a>
+                <a href="tickets.php?concert_id=<?php echo $concert_id; ?>&delete=<?php echo $cat['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline text-danger border-danger border-opacity-25 px-3" onclick="return confirm('Hapus kategori ini?')"><i class="bi bi-trash"></i></a>
             </div>
         </div>
     </div>

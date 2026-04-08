@@ -37,8 +37,8 @@ include '../includes/header.php';
 
 <div class="d-flex justify-content-between align-items-end mb-4">
     <div>
-        <h2 class="fw-800 mb-1">Riwayat Pesanan</h2>
-        <p class="text-slate-500 mb-0">Pantau seluruh aktivitas transaksi tiket pada platform.</p>
+        <h2 class="fw-800 mb-1 text-main text-uppercase ls-tight">Riwayat Pesanan</h2>
+        <p class="text-muted mb-0 small fw-600">Pantau seluruh aktivitas transaksi tiket pada platform.</p>
     </div>
     <div class="d-flex gap-3 align-items-center">
         <div class="dropdown">
@@ -56,7 +56,7 @@ include '../includes/header.php';
             </ul>
         </div>
         
-        <select class="form-select border-0 px-4 rounded-pill shadow-sm" style="min-width: 200px; height: 50px; font-weight: 600;" onchange="window.location.href='?status=' + this.value">
+        <select class="form-select bg-white border shadow-sm px-4 rounded-pill" style="min-width: 200px; height: 50px; font-weight: 600;" onchange="window.location.href='?status=' + this.value">
             <option value="">Semua Status</option>
             <option value="paid" <?php echo $status_filter === 'paid' ? 'selected' : ''; ?>>Lunas / Berhasil</option>
             <option value="pending" <?php echo $status_filter === 'pending' ? 'selected' : ''; ?>>Menunggu Bayar</option>
@@ -83,12 +83,12 @@ include '../includes/header.php';
             <tr>
                 <td><span class="text-muted font-monospace small">#<?php echo str_pad($b['id'], 5, '0', STR_PAD_LEFT); ?></span></td>
                 <td>
-                    <div class="fw-bold text-dark"><?php echo htmlspecialchars($b['user_name']); ?></div>
+                    <div class="fw-bold text-main"><?php echo htmlspecialchars($b['user_name']); ?></div>
                     <small class="text-muted small"><?php echo htmlspecialchars($b['user_email']); ?></small>
                 </td>
                 <td>
-                    <div class="fw-600 mb-1"><?php echo htmlspecialchars($b['concert_title']); ?></div>
-                    <span class="badge bg-light text-dark fw-bold px-2 py-1" style="font-size: 0.65rem;"><?php echo htmlspecialchars($b['category_name']); ?> x <?php echo $b['quantity']; ?></span>
+                    <div class="fw-600 mb-1 text-main"><?php echo htmlspecialchars($b['concert_title']); ?></div>
+                    <span class="badge bg-light text-primary fw-bold px-2 py-1" style="font-size: 0.65rem;"><?php echo htmlspecialchars($b['category_name']); ?> x <?php echo $b['quantity']; ?></span>
                 </td>
                 <td>
                     <?php if ($b['status'] === 'paid'): ?>
@@ -101,7 +101,7 @@ include '../includes/header.php';
                         <span class="badge-soft badge-soft-danger"><?php echo strtoupper($b['status']); ?></span>
                     <?php endif; ?>
                 </td>
-                <td class="text-end fw-800 text-slate-800">Rp <?php echo number_format($b['total_price'], 0, ',', '.'); ?></td>
+                <td class="text-end fw-800 text-main">Rp <?php echo number_format($b['total_price'], 0, ',', '.'); ?></td>
             </tr>
             <?php endforeach; ?>
             <?php if (empty($bookings)): ?>

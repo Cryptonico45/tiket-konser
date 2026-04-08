@@ -2,6 +2,11 @@
 // index.php
 require_once 'config/database.php';
 require_once 'config/session.php';
+
+if (isLoggedIn()) {
+    redirect('dashboard.php');
+}
+
 include 'includes/header.php';
 
 // Get Active Concerts
@@ -106,21 +111,21 @@ $vibe_check = array_slice($featured, 1);
         <?php foreach ($concerts as $c): ?>
         <div class="gig-row px-4 py-3 d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-4 flex-grow-1">
-                <div class="date-chip">
-                    <div class="month"><?php echo date('M', strtotime($c['date_start'])); ?></div>
-                    <div class="day text-white"><?php echo date('d', strtotime($c['date_start'])); ?></div>
+                <div class="date-chip border shadow-sm">
+                    <div class="month text-muted"><?php echo date('M', strtotime($c['date_start'])); ?></div>
+                    <div class="day text-main"><?php echo date('d', strtotime($c['date_start'])); ?></div>
                 </div>
                 <img src="uploads/concert_posters/<?php echo $c['image']; ?>" class="rounded-3 d-none d-md-block" width="60" height="60" style="object-fit: cover;">
                 <div>
-                    <h5 class="fw-800 mb-1 ls-tight text-white"><?php echo htmlspecialchars($c['title']); ?></h5>
-                    <small class="text-muted fw-600"><i class="bi bi-geo-alt-fill text-cyan"></i> <?php echo htmlspecialchars($c['location']); ?></small>
+                    <h5 class="fw-800 mb-1 ls-tight text-main"><?php echo htmlspecialchars($c['title']); ?></h5>
+                    <small class="text-muted fw-600"><i class="bi bi-geo-alt-fill text-primary"></i> <?php echo htmlspecialchars($c['location']); ?></small>
                 </div>
             </div>
             
             <div class="text-end d-none d-md-block px-4">
                 <?php if($c['status'] == 'available'): ?>
-                    <span class="text-uppercase fw-800 text-pink small d-block mb-1 opacity-75">LOW AVAILABILITY</span>
-                    <h5 class="fw-800 text-white mb-0">From Rp <?php echo number_format(500000, 0, ',', '.'); ?></h5>
+                    <span class="text-uppercase fw-800 text-accent small d-block mb-1 opacity-75">LOW AVAILABILITY</span>
+                    <h5 class="fw-800 text-main mb-0">From Rp <?php echo number_format(500000, 0, ',', '.'); ?></h5>
                 <?php else: ?>
                     <span class="text-uppercase fw-800 text-muted small d-block mb-1 opacity-50">SOLD OUT</span>
                     <h5 class="fw-800 text-muted mb-0">Rp --</h5>

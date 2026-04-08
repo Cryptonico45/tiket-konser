@@ -65,8 +65,8 @@ include '../includes/header.php';
 
 <div class="d-flex justify-content-between align-items-end mb-4">
     <div>
-        <h2 class="fw-800 mb-1">Manajemen Pengguna</h2>
-        <p class="text-slate-500 mb-0">Kelola seluruh hak akses dan status keaktifan user dalam platform.</p>
+        <h2 class="fw-800 mb-1 text-main text-uppercase ls-tight">Manajemen Pengguna</h2>
+        <p class="text-muted mb-0 small fw-600">Kelola seluruh hak akses dan status keaktifan user dalam platform.</p>
     </div>
     <button class="btn btn-premium btn-premium-primary" data-bs-toggle="modal" data-bs-target="#userModal">
         <i class="bi bi-person-plus me-2"></i> Tambah User
@@ -91,15 +91,15 @@ include '../includes/header.php';
             <tr>
                 <td>
                     <div class="d-flex align-items-center gap-3">
-                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($u['name']); ?>&background=random&color=fff" class="rounded-3" width="45">
+                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($u['name']); ?>&background=6366f1&color=fff" class="rounded-4 border shadow-sm" width="45">
                         <div>
-                            <div class="fw-bold text-dark"><?php echo htmlspecialchars($u['name']); ?></div>
-                            <small class="text-muted small"><?php echo htmlspecialchars($u['email']); ?></small>
+                            <div class="fw-bold text-main"><?php echo htmlspecialchars($u['name']); ?></div>
+                            <small class="text-muted small fw-bold x-small text-uppercase ls-tight"><?php echo htmlspecialchars($u['email']); ?></small>
                         </div>
                     </div>
                 </td>
                 <td>
-                    <span class="badge <?php echo $u['role'] === 'admin' ? 'bg-indigo-light text-primary' : 'bg-light text-dark'; ?> px-3 py-2 rounded-pill fw-bold" style="font-size: 0.65rem;">
+                    <span class="badge <?php echo $u['role'] === 'admin' ? 'bg-indigo-light text-primary' : 'bg-light text-muted'; ?> px-3 py-2 rounded-pill fw-bold" style="font-size: 0.65rem;">
                         <i class="bi bi-shield-fill me-1"></i> <?php echo strtoupper($u['role']); ?>
                     </span>
                 </td>
@@ -117,17 +117,17 @@ include '../includes/header.php';
                             <input type="hidden" name="action" value="toggle_status">
                             <?php if ($u['status'] === 'active'): ?>
                                 <input type="hidden" name="new_status" value="blocked">
-                                <button type="submit" class="btn btn-sm btn-light p-2 border-0" title="Blokir"><i class="bi bi-person-x-fill text-danger"></i></button>
+                                <button type="submit" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0" title="Blokir"><i class="bi bi-person-x-fill text-danger"></i></button>
                             <?php else: ?>
                                 <input type="hidden" name="new_status" value="active">
-                                <button type="submit" class="btn btn-sm btn-light p-2 border-0" title="Aktifkan"><i class="bi bi-person-check-fill text-success"></i></button>
+                                <button type="submit" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0" title="Aktifkan"><i class="bi bi-person-check-fill text-success"></i></button>
                             <?php endif; ?>
                         </form>
-                        <a href="users.php?edit=<?php echo $u['id']; ?>" class="btn btn-sm btn-light p-2 border-0 text-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                        <a href="users.php?edit=<?php echo $u['id']; ?>" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0 text-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
                         <form method="POST" class="d-inline" onsubmit="return confirm('Hapus user ini secara permanen?')">
                             <input type="hidden" name="user_id" value="<?php echo $u['id']; ?>">
                             <input type="hidden" name="action" value="delete">
-                            <button type="submit" class="btn btn-sm btn-light p-2 border-0 text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                            <button type="submit" class="btn btn-sm btn-sonic btn-sonic-outline p-2 px-3 border-0 text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </div>
                 </td>

@@ -79,8 +79,8 @@ include '../includes/header.php';
 
 <header class="header-top d-flex justify-content-between align-items-end mb-4">
     <div>
-        <h2 class="fw-800 text-slate-800 mb-1">G'day, <?php echo explode(' ', $_SESSION['name'])[0]; ?>!</h2>
-        <p class="text-slate-500 mb-0 small">Inilah ringkasan terbaru dari ekosistem TiketHub Anda.</p>
+        <h2 class="fw-800 text-main mb-1">G'day, <?php echo explode(' ', $_SESSION['name'])[0]; ?>!</h2>
+        <p class="text-muted mb-0 small">Inilah ringkasan terbaru dari ekosistem TiketHub Anda.</p>
     </div>
     <div class="d-flex align-items-center gap-3 glass-card p-2 px-3 border-0 shadow-sm">
         <div class="text-end">
@@ -137,10 +137,10 @@ include '../includes/header.php';
             <div style="height: 300px;"><canvas id="revenueChart"></canvas></div>
         </div>
 
-        <div class="glass-card overflow-hidden border-0 shadow-sm bg-white">
+        <div class="glass-card overflow-hidden border-0 shadow-sm">
             <div class="p-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-800 mb-0">Transaksi Terbaru</h5>
-                <a href="bookings.php" class="btn btn-light btn-rounded fw-bold small">Semua Data</a>
+                <a href="bookings.php" class="btn btn-sonic-outline border-0 fw-bold small">Semua Data</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-custom mb-0 align-middle">
@@ -156,8 +156,8 @@ include '../includes/header.php';
                         <?php foreach($recent_finances as $rf): ?>
                         <tr>
                             <td><span class="text-muted font-monospace small">#<?php echo str_pad($rf['id'], 5, '0', STR_PAD_LEFT); ?></span></td>
-                            <td><div class="fw-bold fs-7"><?php echo htmlspecialchars($rf['user_name']); ?></div></td>
-                            <td><span class="badge bg-light text-dark fw-bold px-2 py-1"><?php echo htmlspecialchars($rf['concert_title']); ?></span></td>
+                            <td><div class="fw-bold fs-7 text-main"><?php echo htmlspecialchars($rf['user_name']); ?></div></td>
+                            <td><span class="badge bg-light text-primary fw-bold px-3 py-2 rounded-pill small"><?php echo htmlspecialchars($rf['concert_title']); ?></span></td>
                             <td class="text-end text-primary fw-800">Rp <?php echo number_format($rf['total_price'], 0, ',', '.'); ?></td>
                         </tr>
                         <?php endforeach; ?>

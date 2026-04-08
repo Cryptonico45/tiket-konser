@@ -4,7 +4,7 @@ $isAdminNav = strpos($_SERVER['PHP_SELF'], '/admin/') !== false;
 ?>
     </main>
 
-    <?php if (!$isAdminNav && basename($_SERVER['PHP_SELF']) != 'login.php' && basename($_SERVER['PHP_SELF']) != 'register.php'): ?>
+    <?php if (!$isAdminNav && !isset($isDashboard) && basename($_SERVER['PHP_SELF']) != 'login.php' && basename($_SERVER['PHP_SELF']) != 'register.php'): ?>
     <!-- Premium Sonic Pulse Footer -->
     <footer class="container py-5 mt-5 border-top border-secondary border-opacity-10 px-lg-5">
         <div class="row g-5">

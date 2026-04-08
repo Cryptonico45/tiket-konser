@@ -50,80 +50,98 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
     } else { $error = "Stok tiket tidak mencukupi!"; }
 }
 
-include 'includes/header.php';
+include 'includes/header.php'; 
 ?>
 
-<div class="row g-5">
-    <div class="col-md-5">
-        <div class="position-sticky" style="top: 100px;">
-            <img src="uploads/concert_posters/<?php echo $concert['image']; ?>" class="w-100 rounded-5 shadow-lg mb-4" style="height: 600px; object-fit: cover;">
-            <div class="glass-card p-4 border-0 bg-white">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-indigo-light p-3 rounded-4"><i class="bi bi-calendar3 fs-4 text-primary"></i></div>
-                    <div>
-                        <small class="text-muted d-block fw-bold small">WAKTU PERTUNJUKAN</small>
-                        <span class="fw-800 text-dark"><?php echo date('d F Y, H:i', strtotime($concert['date_start'])); ?> WIB</span>
-                    </div>
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-md-5">
+            <div class="position-sticky" style="top: 120px;">
+                <div class="event-poster-wrapper position-relative">
+                    <img src="uploads/concert_posters/<?php echo $concert['image']; ?>" class="w-100 rounded-5 shadow-lg mb-4" style="height: 600px; object-fit: cover;">
+                    <div class="poster-overlay"></div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-7">
-        <div class="mb-5">
-            <span class="badge bg-indigo-light text-primary fw-800 px-3 py-2 rounded-pill mb-3">TICKET AVAILABLE</span>
-            <h1 class="display-4 fw-800 text-slate-800 mb-3"><?php echo htmlspecialchars($concert['title']); ?></h1>
-            <div class="d-flex align-items-center gap-4 text-muted mb-4">
-                <div class="d-flex align-items-center gap-2"><i class="bi bi-person-circle"></i> <span class="fw-bold"><?php echo htmlspecialchars($concert['artist']); ?></span></div>
-                <div class="d-flex align-items-center gap-2"><i class="bi bi-geo-alt-fill"></i> <span class="fw-bold"><?php echo htmlspecialchars($concert['location']); ?></span></div>
-            </div>
-            <p class="lead text-slate-500 mb-5"><?php echo nl2br(htmlspecialchars($concert['description'])); ?></p>
-        </div>
-
-        <h5 class="fw-800 mb-4">Pilih Kategori Tiket</h5>
-        <form method="POST">
-            <div class="row g-3 mb-5">
-                <?php foreach ($categories as $cat): ?>
-                <div class="col-12">
-                    <label class="w-100">
-                        <input type="radio" name="category_id" value="<?php echo $cat['id']; ?>" class="btn-check" required <?php echo $cat['stock'] <= 0 ? 'disabled' : ''; ?>>
-                        <div class="glass-card p-4 border-2 shadow-none w-100 d-flex justify-content-between align-items-center category-selector bg-white">
-                            <div>
-                                <h6 class="fw-800 mb-1"><?php echo htmlspecialchars($cat['category_name']); ?></h6>
-                                <small class="text-muted fw-bold"><?php echo $cat['stock']; ?> tiket tersedia</small>
-                            </div>
-                            <div class="text-end">
-                                <h5 class="fw-800 text-primary mb-0">Rp <?php echo number_format($cat['price'], 0, ',', '.'); ?></h5>
-                            </div>
+                <div class="glass-card shadow-lg p-4 border-glass">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-indigo-light p-3 rounded-4"><i class="bi bi-calendar3 fs-4 text-primary"></i></div>
+                        <div>
+                            <small class="text-muted d-block fw-bold small text-uppercase ls-tight">Jadwal Event</small>
+                            <span class="fw-800 text-main fs-5"><?php echo date('d F Y, H:i', strtotime($concert['date_start'])); ?> WIB</span>
                         </div>
-                    </label>
+                    </div>
                 </div>
-                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="mb-5">
+                <span class="badge bg-primary bg-opacity-20 text-primary fw-800 px-3 py-2 rounded-pill mb-3 ls-tight">TIKET TERSEDIA</span>
+                <h1 class="display-3 fw-800 text-main mb-3 ls-tight"><?php echo htmlspecialchars($concert['title']); ?></h1>
+                
+                <div class="d-flex flex-wrap align-items-center gap-4 text-muted mb-5">
+                    <div class="d-flex align-items-center gap-2"><i class="bi bi-person-circle text-primary"></i> <span class="fw-bold text-main opacity-75"><?php echo htmlspecialchars($concert['artist']); ?></span></div>
+                    <div class="d-flex align-items-center gap-2"><i class="bi bi-geo-alt-fill text-secondary"></i> <span class="fw-bold text-main opacity-75"><?php echo htmlspecialchars($concert['location']); ?></span></div>
+                </div>
+
+                <div class="glass-card shadow-sm p-4 mb-5 border-glass">
+                    <h6 class="fw-800 text-uppercase small text-primary mb-3 ls-tight">Deskripsi Konser</h6>
+                    <p class="lead text-main mb-0" style="font-size: 1.1rem; line-height: 1.8;"><?php echo nl2br(htmlspecialchars($concert['description'])); ?></p>
+                </div>
             </div>
 
-            <div class="glass-card p-4 border-0 bg-dark text-white rounded-5 shadow-lg">
-                <div class="row align-items-center">
-                    <div class="col-md-4">
-                        <label class="small fw-bold opacity-50 mb-2 d-block">JUMLAH TIKET</label>
-                        <input type="number" name="quantity" class="form-control form-control-lg bg-white bg-opacity-10 border-0 text-white rounded-4" value="1" min="1" required>
+            <h5 class="fw-800 mb-4 text-main text-uppercase ls-tight">Kategori Tiket</h5>
+            <form method="POST">
+                <div class="row g-3 mb-5">
+                    <?php foreach ($categories as $cat): ?>
+                    <div class="col-12">
+                        <label class="w-100">
+                            <input type="radio" name="category_id" value="<?php echo $cat['id']; ?>" class="btn-check" required <?php echo $cat['stock'] <= 0 ? 'disabled' : ''; ?>>
+                            <div class="glass-card p-4 border shadow-sm w-100 d-flex justify-content-between align-items-center category-selector">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h6 class="fw-800 text-main mb-0 fs-5"><?php echo htmlspecialchars($cat['category_name']); ?></h6>
+                                        <?php if($cat['stock'] < 20 && $cat['stock'] > 0): ?>
+                                            <span class="badge bg-rose-light text-accent x-small fw-800 px-2 py-1 rounded-pill" style="font-size: 0.6rem;">STOK TERBATAS</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <small class="text-muted fw-700"><?php echo $cat['stock'] > 0 ? $cat['stock'] . ' Tiket Tersedia' : 'HABIS TERJUAL'; ?></small>
+                                </div>
+                                <div class="text-end">
+                                    <h4 class="fw-800 text-gradient-primary mb-0">IDR <?php echo number_format($cat['price'], 0, ',', '.'); ?></h4>
+                                </div>
+                            </div>
+                        </label>
                     </div>
-                    <div class="col-md-8 text-end">
-                        <?php if (isLoggedIn()): ?>
-                            <button type="submit" class="btn btn-premium btn-premium-primary btn-lg px-5 py-3 mt-md-0 mt-3">Pesan Sekarang</button>
-                        <?php else: ?>
-                            <a href="login.php" class="btn btn-premium btn-premium-primary btn-lg px-5 py-3 mt-md-0 mt-3">Login untuk Membeli</a>
-                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="glass-card shadow-lg p-4 border-0">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label class="small fw-800 text-primary opacity-75 mb-2 d-block ls-tight">JUMLAH TIKET</label>
+                            <input type="number" name="quantity" class="form-control form-control-lg bg-light border-0 text-main rounded-4 fw-800" value="1" min="1" required>
+                        </div>
+                        <div class="col-md-8 text-end">
+                            <?php if (isLoggedIn()): ?>
+                                <button type="submit" class="btn btn-sonic-primary btn-lg px-5 py-3 mt-md-0 mt-3 w-100 w-md-auto">Pesan Tiket Sekarang</button>
+                            <?php else: ?>
+                                <a href="login.php" class="btn btn-sonic-outline btn-lg px-5 py-3 mt-md-0 mt-3 w-100 w-md-auto">Login untuk Melanjutkan</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 
 <style>
-.category-selector { transition: all 0.2s; border: 2px solid #f1f5f9; cursor: pointer; }
-.btn-check:checked + .category-selector { border-color: var(--primary); background: #f5f3ff !important; }
-.btn-check:disabled + .category-selector { opacity: 0.5; cursor: not-allowed; }
+.category-selector { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; background: rgba(255,255,255,0.02); }
+.category-selector:hover { background: rgba(255,255,255,0.05); transform: translateX(10px); }
+.btn-check:checked + .category-selector { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); box-shadow: 0 0 30px rgba(139, 92, 246, 0.2); }
+.btn-check:disabled + .category-selector { opacity: 0.3; cursor: not-allowed; grayscale: 1; }
+.event-poster-wrapper { overflow: hidden; border-radius: 40px; }
+.poster-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0) 60%, rgba(15,23,42,0.8) 100%); pointer-events: none; }
 </style>
 
 <?php include 'includes/footer.php'; ?>
