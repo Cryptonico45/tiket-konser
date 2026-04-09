@@ -16,6 +16,39 @@ $stmt = $pdo->prepare("SELECT * FROM ticket_categories WHERE concert_id = ? ORDE
 $stmt->execute([$id]);
 $categories = $stmt->fetchAll();
 
+// Get Reviews & Rating (Wrapped in try-catch to avoid 500 error if table not created yet)
+$reviews = [];
+$avg_rating = 0;
+$review_count = 0;
+
+try {
+    $stmt = $pdo->prepare("
+        SELECT r.*, u.name as user_name 
+        FROM reviews r 
+        LEFT JOIN users u ON r.user_id = u.id 
+        WHERE r.concert_id = ? 
+        ORDER BY r.created_at DESC
+    ");
+    $stmt->execute([$id]);
+    $reviews = $stmt->fetchAll();
+
+    $stmt = $pdo->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as count FROM reviews WHERE concert_id = ?");
+    $stmt->execute([$id]);
+    $rating_data = $stmt->fetch();
+    $avg_rating = round($rating_data['avg_rating'] ?? 0, 1);
+    $review_count = $rating_data['count'];
+
+    // Check if in wishlist
+    $is_in_wishlist = false;
+    if (isLoggedIn()) {
+        $stmt_w = $pdo->prepare("SELECT id FROM wishlist WHERE user_id = ? AND concert_id = ?");
+        $stmt_w->execute([$_SESSION['user_id'], $id]);
+        $is_in_wishlist = (bool)$stmt_w->fetch();
+    }
+} catch (PDOException $e) {
+    // Gracefully handle missing table
+}
+
 // Handle Booking
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
     $category_id = $_POST['category_id'];
@@ -61,12 +94,15 @@ include 'includes/header.php';
                     <img src="uploads/concert_posters/<?php echo $concert['image']; ?>" class="w-100 rounded-5 shadow-lg mb-4" style="height: 600px; object-fit: cover;">
                     <div class="poster-overlay"></div>
                 </div>
-                <div class="glass-card shadow-lg p-4 border-glass">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-indigo-light p-3 rounded-4"><i class="bi bi-calendar3 fs-4 text-primary"></i></div>
-                        <div>
-                            <small class="text-muted d-block fw-bold small text-uppercase ls-tight">Jadwal Event</small>
-                            <span class="fw-800 text-main fs-5"><?php echo date('d F Y, H:i', strtotime($concert['date_start'])); ?> WIB</span>
+                <div class="glass-card shadow-lg p-4 border-glass mb-4">
+                    <div class="row g-4">
+                        <div class="col-6 border-end">
+                            <small class="text-muted d-block fw-bold small text-uppercase ls-tight mb-1">Tanggal</small>
+                            <span class="fw-800 text-main"><?php echo date('d F Y', strtotime($concert['date_start'])); ?></span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block fw-bold small text-uppercase ls-tight mb-1">Waktu</small>
+                            <span class="fw-800 text-main"><?php echo htmlspecialchars($concert['time_range'] ?? '-'); ?> WIB</span>
                         </div>
                     </div>
                 </div>
@@ -80,6 +116,13 @@ include 'includes/header.php';
                 
                 <div class="d-flex flex-wrap align-items-center gap-4 text-muted mb-5">
                     <div class="d-flex align-items-center gap-2"><i class="bi bi-person-circle text-primary"></i> <span class="fw-bold text-main opacity-75"><?php echo htmlspecialchars($concert['artist']); ?></span></div>
+                    <?php if (!empty($concert['genre'])): ?>
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-music-note-beamed text-accent"></i> <span class="fw-bold text-main opacity-75"><?php echo htmlspecialchars($concert['genre']); ?></span></div>
+                    <?php endif; ?>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-star-fill text-warning"></i> 
+                        <span class="fw-bold text-main opacity-75"><?php echo $avg_rating; ?> (<?php echo $review_count; ?> ulasan)</span>
+                    </div>
                     <div class="d-flex align-items-center gap-2"><i class="bi bi-geo-alt-fill text-secondary"></i> <span class="fw-bold text-main opacity-75"><?php echo htmlspecialchars($concert['location']); ?></span></div>
                 </div>
 
@@ -122,15 +165,56 @@ include 'includes/header.php';
                             <input type="number" name="quantity" class="form-control form-control-lg bg-light border-0 text-main rounded-4 fw-800" value="1" min="1" required>
                         </div>
                         <div class="col-md-8 text-end">
-                            <?php if (isLoggedIn()): ?>
-                                <button type="submit" class="btn btn-sonic-primary btn-lg px-5 py-3 mt-md-0 mt-3 w-100 w-md-auto">Pesan Tiket Sekarang</button>
-                            <?php else: ?>
-                                <a href="login.php" class="btn btn-sonic-outline btn-lg px-5 py-3 mt-md-0 mt-3 w-100 w-md-auto">Login untuk Melanjutkan</a>
-                            <?php endif; ?>
+                            <div class="d-flex gap-2 justify-content-end align-items-center">
+                                <?php if (isLoggedIn()): ?>
+                                    <button type="submit" class="btn btn-sonic-primary btn-lg px-5 py-3 mt-md-0 mt-3 flex-grow-1">Pesan Tiket Sekarang</button>
+                                    <button type="button" class="btn btn-sonic-outline btn-lg px-3 py-3 mt-md-0 mt-3 wishlist-btn-detail <?php echo (isset($is_in_wishlist) && $is_in_wishlist) ? 'active' : ''; ?>" onclick="toggleWishlistDetail(<?php echo $id; ?>, this)">
+                                        <i class="bi <?php echo (isset($is_in_wishlist) && $is_in_wishlist) ? 'bi-heart-fill text-danger' : 'bi-heart'; ?>"></i>
+                                    </button>
+                                <?php else: ?>
+                                    <a href="login.php" class="btn btn-sonic-outline btn-lg px-5 py-3 mt-md-0 mt-3 w-100 w-md-auto">Login untuk Melanjutkan</a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
                 </div>
             </form>
+
+            <?php if (!empty($reviews)): ?>
+            <div class="mt-5 pt-5">
+                <h5 class="fw-800 mb-4 text-main text-uppercase ls-tight">Ulasan Penonton</h5>
+                <?php foreach ($reviews as $rv): ?>
+                <div class="glass-card p-4 border-0 mb-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar bg-indigo-light text-primary rounded-circle text-center fw-bold" style="width: 32px; height: 32px; line-height: 32px; font-size: 0.75rem;">
+                                <?php echo strtoupper(substr($rv['user_name'] ?? 'U', 0, 1)); ?>
+                            </div>
+                            <span class="fw-800 text-main small"><?php echo htmlspecialchars($rv['user_name']); ?></span>
+                        </div>
+                        <div class="text-warning small" style="font-size: 0.7rem;">
+                            <?php for($i=1; $i<=5; $i++): ?>
+                                <i class="bi <?php echo $i <= $rv['rating'] ? 'bi-star-fill' : 'bi-star'; ?>"></i>
+                            <?php endfor; ?>
+                        </div>
+                    </div>
+                    <p class="text-main small mb-2 fw-600 lh-base">"<?php echo nl2br(htmlspecialchars($rv['comment'])); ?>"</p>
+                    <small class="text-muted x-small d-block mb-3"><?php echo date('d M Y', strtotime($rv['created_at'])); ?></small>
+
+                    <?php if (!empty($rv['admin_reply'])): ?>
+                        <div class="admin-reply-box bg-light p-3 rounded-4 mt-2 border-start border-primary border-4">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-reply-fill text-primary"></i>
+                                <span class="fw-800 text-primary small" style="font-size: 0.7rem;">BALASAN ADMIN</span>
+                            </div>
+                            <p class="text-main x-small mb-1 fw-bold"><?php echo nl2br(htmlspecialchars($rv['admin_reply'])); ?></p>
+                            <small class="text-muted x-small"><?php echo date('d M Y', strtotime($rv['replied_at'])); ?></small>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
@@ -142,6 +226,38 @@ include 'includes/header.php';
 .btn-check:disabled + .category-selector { opacity: 0.3; cursor: not-allowed; grayscale: 1; }
 .event-poster-wrapper { overflow: hidden; border-radius: 40px; }
 .poster-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0) 60%, rgba(15,23,42,0.8) 100%); pointer-events: none; }
+.wishlist-btn-detail { width: 60px; height: 60px; border-radius: 20px !important; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: all 0.3s; }
+.wishlist-btn-detail:hover { transform: scale(1.05); }
+.wishlist-btn-detail.active { background: rgba(225, 29, 72, 0.1); border-color: #e11d48; }
 </style>
+
+<script>
+function toggleWishlistDetail(concertId, btn) {
+    const formData = new FormData();
+    formData.append('concert_id', concertId);
+    
+    fetch('wishlist_action.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const icon = btn.querySelector('i');
+            if (data.action === 'added') {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill', 'text-danger');
+                btn.classList.add('active');
+            } else {
+                icon.classList.remove('bi-heart-fill', 'text-danger');
+                icon.classList.add('bi-heart');
+                btn.classList.remove('active');
+            }
+        } else {
+            alert(data.message);
+        }
+    });
+}
+</script>
 
 <?php include 'includes/footer.php'; ?>

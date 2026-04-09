@@ -11,18 +11,37 @@ $user_id = $_SESSION['user_id'];
 $isDashboard = true;
 $pageTitle = "Tiket Saya";
 
-// Get Bookings
-$stmt = $pdo->prepare("
-    SELECT b.*, c.title as concert_title, c.image, tc.category_name, bd.quantity, c.location, c.date_start
-    FROM bookings b
-    JOIN booking_details bd ON b.id = bd.booking_id
-    JOIN ticket_categories tc ON bd.category_id = tc.id
-    JOIN concerts c ON tc.concert_id = c.id
-    WHERE b.user_id = ?
-    ORDER BY b.created_at DESC
-");
-$stmt->execute([$user_id]);
-$bookings = $stmt->fetchAll();
+// Get Bookings (With try-catch for reviews table)
+try {
+    $stmt = $pdo->prepare("
+        SELECT b.*, c.title as concert_title, c.image, tc.category_name, bd.quantity, c.location, c.date_start,
+               tc.concert_id,
+               (SELECT id FROM reviews r WHERE r.booking_id = b.id LIMIT 1) as review_id
+        FROM bookings b
+        JOIN booking_details bd ON b.id = bd.booking_id
+        JOIN ticket_categories tc ON bd.category_id = tc.id
+        JOIN concerts c ON tc.concert_id = c.id
+        WHERE b.user_id = ?
+        ORDER BY b.created_at DESC
+    ");
+    $stmt->execute([$user_id]);
+    $bookings = $stmt->fetchAll();
+} catch (PDOException $e) {
+    // Fallback if reviews table doesn't exist
+    $stmt = $pdo->prepare("
+        SELECT b.*, c.title as concert_title, c.image, tc.category_name, bd.quantity, c.location, c.date_start,
+               tc.concert_id,
+               NULL as review_id
+        FROM bookings b
+        JOIN booking_details bd ON b.id = bd.booking_id
+        JOIN ticket_categories tc ON bd.category_id = tc.id
+        JOIN concerts c ON tc.concert_id = c.id
+        WHERE b.user_id = ?
+        ORDER BY b.created_at DESC
+    ");
+    $stmt->execute([$user_id]);
+    $bookings = $stmt->fetchAll();
+}
 
 include 'includes/header.php';
 ?>
@@ -55,7 +74,7 @@ include 'includes/header.php';
                                 $status_badge = [
                                     'paid' => ['label' => 'TERKONFIRMASI', 'class' => 'bg-emerald-light text-success'],
                                     'pending' => ['label' => 'MENUNGGU BAYAR', 'class' => 'bg-amber-light text-warning'],
-                                    'waiting_validation' => ['label' => 'VALIDASI SISTEM', 'class' => 'bg-indigo-light text-primary'],
+                                    'waiting_validation' => ['label' => 'SEDANG DIPROSES', 'class' => 'bg-indigo-light text-primary'],
                                     'cancelled' => ['label' => 'DIBATALKAN', 'class' => 'bg-rose-light text-danger']
                                 ][$b['status']] ?? ['label' => strtoupper($b['status']), 'class' => 'bg-light text-muted'];
                                 ?>
@@ -87,6 +106,16 @@ include 'includes/header.php';
                         <div class="mt-auto d-flex gap-2">
                             <?php if ($b['status'] === 'paid'): ?>
                                 <a href="eticket.php?id=<?php echo $b['id']; ?>" class="btn btn-sonic-primary px-4" target="_blank"><i class="bi bi-qr-code me-2"></i> E-Ticket</a>
+                                <?php if (!$b['review_id']): ?>
+                                        <button class="btn btn-sonic-outline px-4 text-primary border-primary border-opacity-25" 
+                                                onclick="openReviewModal(<?php echo $b['concert_id']; ?>, '<?php echo addslashes($b['concert_title']); ?>', <?php echo $b['id']; ?>)">
+                                            <i class="bi bi-star-fill me-2"></i> Beri Ulasan
+                                        </button>
+                                <?php else: ?>
+                                    <button class="btn btn-light px-4 text-success border-0" disabled>
+                                        <i class="bi bi-check-circle-fill me-2"></i> Sudah Diulas
+                                    </button>
+                                <?php endif; ?>
                             <?php elseif ($b['status'] === 'pending'): ?>
                                 <a href="checkout.php?booking_id=<?php echo $b['id']; ?>" class="btn btn-sonic-primary px-4">Bayar Sekarang</a>
                             <?php endif; ?>
@@ -114,7 +143,7 @@ include 'includes/header.php';
     </div>
 </div>
 
-<!-- Cancellation Modal (Same as before but with better styling) -->
+<!-- Cancellation Modal -->
 <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
@@ -124,11 +153,9 @@ include 'includes/header.php';
                 </div>
                 <h3 class="fw-800 mb-3 text-main">Batalkan Pesanan?</h3>
                 <p class="text-muted px-3" id="cancelMsg">Tindakan ini tidak dapat dibatalkan.</p>
-                
                 <div class="alert bg-rose-light border-0 rounded-4 py-3 small text-start mb-4 d-none" id="refundAlert" style="color: #b91c1c;">
                     <i class="bi bi-info-circle-fill me-2"></i> <b>Pengembalian Dana:</b> Pembayaran akan diproses dalam 3-5 hari kerja (potongan biaya admin 5%).
                 </div>
-
                 <form action="cancel_booking.php" method="POST">
                     <input type="hidden" name="booking_id" id="cancelBookingId">
                     <div class="d-flex flex-column gap-2">
@@ -141,7 +168,47 @@ include 'includes/header.php';
     </div>
 </div>
 
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="add_review.php" method="POST" class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 px-4 pt-4">
+                <h5 class="fw-800 mb-0">Beri Ulasan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small mb-4">Bagaimana pengalaman Anda di <span id="reviewConcertTitle" class="fw-700 text-main"></span>?</p>
+                <input type="hidden" name="concert_id" id="reviewConcertId">
+                <input type="hidden" name="booking_id" id="reviewBookingId">
+                <div class="mb-4 text-center">
+                    <label class="form-label d-block fw-bold small text-uppercase ls-tight mb-3">Rating</label>
+                    <div class="star-rating fs-3">
+                        <input type="radio" name="rating" value="5" id="s5" required><label for="s5"><i class="bi bi-star"></i></label>
+                        <input type="radio" name="rating" value="4" id="s4"><label for="s4"><i class="bi bi-star"></i></label>
+                        <input type="radio" name="rating" value="3" id="s3"><label for="s3"><i class="bi bi-star"></i></label>
+                        <input type="radio" name="rating" value="2" id="s2"><label for="s2"><i class="bi bi-star"></i></label>
+                        <input type="radio" name="rating" value="1" id="s1"><label for="s1"><i class="bi bi-star"></i></label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-uppercase ls-tight">Komentar</label>
+                    <textarea name="comment" class="form-control rounded-4" rows="3" placeholder="Ceritakan pengalaman serumu..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="submit" class="btn btn-sonic-primary w-100 py-3 rounded-pill fw-bold">Kirim Ulasan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <style>
+    .star-rating { display: flex; flex-direction: row-reverse; justify-content: center; gap: 8px; }
+    .star-rating input { display: none; }
+    .star-rating label { color: #cbd5e1; cursor: pointer; transition: color 0.2s; }
+    .star-rating label:hover, .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label { color: #f59e0b; }
+    .star-rating input:checked ~ label i::before { content: "\f586"; } /* bi-star-fill icon */
     .animate-fade-in { animation: fadeIn 0.6s ease-out both; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
@@ -160,6 +227,14 @@ document.addEventListener('DOMContentLoaded', function() {
             refundAlert.classList.add('d-none');
         }
         cancelModal.show();
+    }
+
+    const reviewModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+    window.openReviewModal = function(concertId, title, bookingId) {
+        document.getElementById('reviewConcertId').value = concertId;
+        document.getElementById('reviewBookingId').value = bookingId;
+        document.getElementById('reviewConcertTitle').innerText = title;
+        reviewModal.show();
     }
 });
 </script>

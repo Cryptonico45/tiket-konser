@@ -18,6 +18,9 @@ try {
     $stmt = $pdo->query("SELECT COUNT(*) as total FROM bookings WHERE status = 'waiting_validation'");
     $waiting_validation = $stmt->fetch()['total'] ?? 0;
 
+    $stmt = $pdo->query("SELECT SUM(used_count) as total FROM promos");
+    $total_promos_used = $stmt->fetch()['total'] ?? 0;
+
     $stmt = $pdo->query("SELECT COUNT(*) as total FROM concerts WHERE status = 'available'");
     $active_concerts = $stmt->fetch()['total'] ?? 0;
 
@@ -56,7 +59,19 @@ try {
     ");
     $top_concerts = $stmt->fetchAll();
 
-    // Transaksi Keuangan Terakhir
+    // Konser Mendatang (Terdekat)
+    $stmt = $pdo->query("
+        SELECT c.*, SUM(tc.stock) as total_stock 
+        FROM concerts c 
+        JOIN ticket_categories tc ON c.id = tc.concert_id 
+        WHERE c.date_start >= CURDATE() AND c.status != 'expired'
+        GROUP BY c.id 
+        ORDER BY c.date_start ASC 
+        LIMIT 3
+    ");
+    $upcoming_events = $stmt->fetchAll();
+
+    // Transaksi Keuangan Terakhir (Untuk tabel kanan)
     $stmt = $pdo->query("
         SELECT b.*, u.name as user_name, c.title as concert_title 
         FROM bookings b 
@@ -66,7 +81,7 @@ try {
         JOIN concerts c ON tc.concert_id = c.id 
         WHERE b.status = 'paid' 
         ORDER BY b.created_at DESC 
-        LIMIT 5
+        LIMIT 4
     ");
     $recent_finances = $stmt->fetchAll();
 
@@ -78,17 +93,6 @@ include '../includes/header.php';
 ?>
 
 <header class="header-top d-flex justify-content-between align-items-end mb-4">
-    <div>
-        <h2 class="fw-800 text-main mb-1">G'day, <?php echo explode(' ', $_SESSION['name'])[0]; ?>!</h2>
-        <p class="text-muted mb-0 small">Inilah ringkasan terbaru dari ekosistem TiketHub Anda.</p>
-    </div>
-    <div class="d-flex align-items-center gap-3 glass-card p-2 px-3 border-0 shadow-sm">
-        <div class="text-end">
-            <div class="fw-bold small lh-1"><?php echo htmlspecialchars($_SESSION['name']); ?></div>
-            <small class="text-muted small">Administrator</small>
-        </div>
-        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($_SESSION['name']); ?>&background=6366f1&color=fff" class="rounded-3 shadow-sm border" width="42">
-    </div>
 </header>
 
 <!-- Stat Cards -->
@@ -119,10 +123,10 @@ include '../includes/header.php';
     </div>
     <div class="col-md-3">
         <div class="glass-card p-4 border-0 shadow-sm h-100">
-            <div class="stat-icon-wrapper bg-rose-light mb-3"><i class="bi bi-calendar-check text-danger"></i></div>
-            <div class="text-muted small fw-600">Event Aktif</div>
-            <h3 class="fw-800 mb-0 mt-1"><?php echo $active_concerts; ?> <span class="fs-6 fw-bold text-muted">Konser</span></h3>
-            <div class="small text-muted mt-2"><i class="bi bi-arrow-repeat"></i> Live now</div>
+            <div class="stat-icon-wrapper bg-rose-light mb-3"><i class="bi bi-tags text-danger"></i></div>
+            <div class="text-muted small fw-600">Promo Digunakan</div>
+            <h3 class="fw-800 mb-0 mt-1"><?php echo $total_promos_used; ?> <span class="fs-6 fw-bold text-muted">Kali</span></h3>
+            <div class="small text-muted mt-2"><i class="bi bi-ticket-perforated"></i> Voucher active</div>
         </div>
     </div>
 </div>
@@ -130,47 +134,41 @@ include '../includes/header.php';
 <!-- Main Grid -->
 <div class="row g-4">
     <div class="col-md-8">
-        <div class="glass-card p-4 mb-4 border-0 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="fw-800 mb-0">Tren Pendapatan</h5>
+        <div class="glass-card p-4 border-0 shadow-sm h-100 pb-5">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h5 class="fw-800 mb-0 text-main text-uppercase ls-tight">Tren Pendapatan</h5>
+                <div class="badge bg-indigo-light text-primary px-3 py-2 rounded-pill small fw-800">7 Hari Terakhir</div>
             </div>
-            <div style="height: 300px;"><canvas id="revenueChart"></canvas></div>
-        </div>
-
-        <div class="glass-card overflow-hidden border-0 shadow-sm">
-            <div class="p-4 d-flex justify-content-between align-items-center border-bottom">
-                <h5 class="fw-800 mb-0">Transaksi Terbaru</h5>
-                <a href="bookings.php" class="btn btn-sonic-outline border-0 fw-bold small">Semua Data</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-custom mb-0 align-middle">
-                    <thead>
-                        <tr>
-                            <th># ID</th>
-                            <th>Pelanggan</th>
-                            <th>Event</th>
-                            <th class="text-end">Nominal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach($recent_finances as $rf): ?>
-                        <tr>
-                            <td><span class="text-muted font-monospace small">#<?php echo str_pad($rf['id'], 5, '0', STR_PAD_LEFT); ?></span></td>
-                            <td><div class="fw-bold fs-7 text-main"><?php echo htmlspecialchars($rf['user_name']); ?></div></td>
-                            <td><span class="badge bg-light text-primary fw-bold px-3 py-2 rounded-pill small"><?php echo htmlspecialchars($rf['concert_title']); ?></span></td>
-                            <td class="text-end text-primary fw-800">Rp <?php echo number_format($rf['total_price'], 0, ',', '.'); ?></td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+            <div style="height: 480px;"><canvas id="revenueChart"></canvas></div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="glass-card p-4 mb-4 border-0 shadow-sm h-100">
-            <h5 class="fw-800 mb-4">Penjualan Terbaik</h5>
-            <div style="height: 250px;"><canvas id="concertPieChart"></canvas></div>
+        <div class="glass-card p-4 border-0 shadow-sm">
+            <h5 class="fw-800 mb-4 text-main text-uppercase ls-tight">Penjualan Terbaik</h5>
+            <div style="height: 220px;" class="mb-4"><canvas id="concertPieChart"></canvas></div>
+            
+            <hr class="opacity-10 my-4">
+            <h6 class="fw-800 text-main small mb-3 text-uppercase opacity-75">Pembelian Terbaru</h6>
+            <div class="mini-transaction-list">
+                <?php foreach($recent_finances as $rf): ?>
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom border-light">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="avatar bg-soft-primary rounded-circle small text-center fw-bold" style="width: 32px; height: 32px; line-height: 32px; font-size: 0.7rem; background: #eef2ff; color: #6366f1;">
+                            <?php echo strtoupper(substr($rf['user_name'], 0, 1)); ?>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-main" style="font-size: 0.75rem;"><?php echo htmlspecialchars($rf['user_name']); ?></div>
+                            <div class="text-muted text-truncate" style="font-size: 0.65rem; max-width: 130px;"><?php echo htmlspecialchars($rf['concert_title']); ?></div>
+                        </div>
+                    </div>
+                    <div class="text-end text-primary fw-800" style="font-size: 0.8rem;">
+                        Rp <?php echo number_format($rf['total_price'], 0, ',', '.'); ?>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+                <a href="bookings.php" class="btn btn-indigo-light w-100 py-2 small fw-bold mt-2" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; border-radius: 12px; font-size: 0.75rem;">Lihat Semua Transaksi</a>
+            </div>
         </div>
     </div>
 </div>

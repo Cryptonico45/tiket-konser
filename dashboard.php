@@ -80,7 +80,6 @@ include 'includes/header.php';
             <div class="stat-icon-wrapper bg-success text-white mb-3 shadow"><i class="bi bi-calendar2-check"></i></div>
             <div class="text-muted small fw-600">Konser Mendatang</div>
             <h3 class="fw-800 mb-0 mt-1"><?php echo $upcoming_concerts_count; ?> <span class="fs-6 fw-bold text-muted">Event</span></h3>
-            <p class="small text-muted mt-2 mb-0">Jangan lewatkan euforianya!</p>
             <div class="position-absolute end-0 bottom-0 opacity-10 mb-n3 me-n3"><i class="bi bi-calendar-event" style="font-size: 8rem;"></i></div>
         </div>
     </div>
@@ -89,7 +88,6 @@ include 'includes/header.php';
             <div class="stat-icon-wrapper bg-warning text-white mb-3 shadow"><i class="bi bi-wallet2"></i></div>
             <div class="text-muted small fw-600">Total Transaksi</div>
             <h3 class="fw-800 mb-0 mt-1">Rp <?php echo number_format($total_spent, 0, ',', '.'); ?></h3>
-            <p class="small text-muted mt-2 mb-0">Investasi untuk kebahagiaan.</p>
             <div class="position-absolute end-0 bottom-0 opacity-10 mb-n3 me-n3"><i class="bi bi-currency-dollar" style="font-size: 8rem;"></i></div>
         </div>
     </div>
@@ -163,16 +161,6 @@ include 'includes/header.php';
                 <?php endif; ?>
             </div>
             <a href="history.php" class="btn btn-sonic-outline w-100 py-3 border-0 mt-3 text-primary fw-bold">Semua Pesanan</a>
-        </div>
-
-        <!-- Mini Info Card -->
-        <div class="glass-card p-4 border-0 shadow-sm bg-primary text-white position-relative overflow-hidden">
-            <div class="position-relative z-index-2">
-                <h5 class="fw-800 mb-2 ls-tight">Member VIP Sonic</h5>
-                <p class="small opacity-75 mb-4">Dapatkan akses prioritas dan promo eksklusif untuk member VIP.</p>
-                <button class="btn btn-light text-primary border-0 rounded-pill px-4 py-2 fw-800 small">Upgrade Sekarang</button>
-            </div>
-            <div class="position-absolute top-50 start-100 translate-middle opacity-10"><i class="bi bi-stars" style="font-size: 10rem;"></i></div>
         </div>
     </div>
 </div>

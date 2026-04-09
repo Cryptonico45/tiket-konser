@@ -180,7 +180,12 @@ include '../includes/header.php';
 </div>
 
 <?php if ($edit_user): ?>
-<script> var modal = new bootstrap.Modal(document.getElementById('userModal')); modal.show(); </script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = new bootstrap.Modal(document.getElementById('userModal'));
+    modal.show();
+});
+</script>
 <?php endif; ?>
 
 <?php include '../includes/footer.php'; ?>

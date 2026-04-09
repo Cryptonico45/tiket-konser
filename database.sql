@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS concerts (
     location VARCHAR(255) NOT NULL,
     date_start DATETIME NOT NULL,
     image VARCHAR(255),
+    genre VARCHAR(100),
+    time_range VARCHAR(100),
     description TEXT,
     status ENUM('upcoming', 'available', 'expired') DEFAULT 'upcoming',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -56,9 +58,11 @@ CREATE TABLE IF NOT EXISTS bookings (
     total_price DECIMAL(15, 2) NOT NULL,
     status ENUM('pending', 'waiting_validation', 'paid', 'cancelled', 'used', 'expired') DEFAULT 'pending',
     qr_code_data VARCHAR(255) UNIQUE,
+    promo_id INT,
     expires_at DATETIME NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (promo_id) REFERENCES promos(id) ON DELETE SET NULL
 );
 
 -- Booking Details table
@@ -72,11 +76,34 @@ CREATE TABLE IF NOT EXISTS booking_details (
     FOREIGN KEY (category_id) REFERENCES ticket_categories(id) ON DELETE CASCADE
 );
 
--- Payments table
-CREATE TABLE IF NOT EXISTS payments (
+-- Wishlist table
+CREATE TABLE IF NOT EXISTS wishlist (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    booking_id INT NOT NULL,
-    proof_file VARCHAR(255) NOT NULL,
-    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+    user_id INT NOT NULL,
+    concert_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (concert_id) REFERENCES concerts(id) ON DELETE CASCADE,
+    UNIQUE(user_id, concert_id)
+);
+
+-- Reviews table
+CREATE TABLE IF NOT EXISTS reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    concert_id INT NOT NULL,
+    rating TINYINT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (concert_id) REFERENCES concerts(id) ON DELETE CASCADE
+);
+
+-- Promo Concert Restrictions table
+CREATE TABLE IF NOT EXISTS promo_concerts (
+    promo_id INT NOT NULL,
+    concert_id INT NOT NULL,
+    PRIMARY KEY (promo_id, concert_id),
+    FOREIGN KEY (promo_id) REFERENCES promos(id) ON DELETE CASCADE,
+    FOREIGN KEY (concert_id) REFERENCES concerts(id) ON DELETE CASCADE
 );

@@ -9,12 +9,32 @@ if (isLoggedIn()) {
 
 include 'includes/header.php';
 
-// Get Active Concerts
-$stmt = $pdo->query("SELECT * FROM concerts WHERE status = 'available' OR status = 'upcoming' ORDER BY date_start ASC");
+// Auto-update statuses based on current date
+$current_date = date('Y-m-d');
+$pdo->query("UPDATE concerts SET status = 'expired' WHERE DATE(date_start) < '$current_date' AND status != 'expired'");
+$pdo->query("UPDATE concerts SET status = 'available' WHERE DATE(date_start) = '$current_date' AND status = 'upcoming'");
+
+// Get Active Concerts (With Wishlist check)
+$user_id = isLoggedIn() ? $_SESSION['user_id'] : 0;
+$stmt = $pdo->prepare("
+    SELECT c.*, w.id as wishlist_id 
+    FROM concerts c 
+    LEFT JOIN wishlist w ON c.id = w.concert_id AND w.user_id = ?
+    WHERE c.status = 'available' OR c.status = 'upcoming' 
+    ORDER BY c.date_start ASC
+");
+$stmt->execute([$user_id]);
 $concerts = $stmt->fetchAll();
 
 // Get Recommended (limit 1 for big hero, next 3 for Vibe Check)
-$stmt = $pdo->query("SELECT * FROM concerts WHERE status = 'available' ORDER BY created_at DESC LIMIT 4");
+$stmt = $pdo->prepare("
+    SELECT c.*, w.id as wishlist_id 
+    FROM concerts c 
+    LEFT JOIN wishlist w ON c.id = w.concert_id AND w.user_id = ?
+    WHERE c.status = 'available' 
+    ORDER BY c.created_at DESC LIMIT 4
+");
+$stmt->execute([$user_id]);
 $featured = $stmt->fetchAll();
 $hero = $featured[0] ?? null;
 $vibe_check = array_slice($featured, 1);
@@ -30,7 +50,6 @@ $vibe_check = array_slice($featured, 1);
             <p class="lead mb-5 opacity-75 fw-500">Experience live music like never before. From underground warehouse raves to stadium anthems, get closer to the artists you love.</p>
             <div class="d-flex gap-4">
                 <a href="detail.php?id=<?php echo $hero['id']; ?>" class="btn btn-sonic btn-sonic-primary px-5 py-3">Explore Tours</a>
-                <a href="#" class="btn btn-sonic btn-sonic-outline px-5 py-3">View Schedule</a>
             </div>
         </div>
     </div>
@@ -98,12 +117,15 @@ $vibe_check = array_slice($featured, 1);
 <section class="container py-5 my-5 pb-5 px-lg-5">
     <div class="d-flex justify-content-between align-items-center mb-5">
         <h2 class="fw-800 ls-tight text-uppercase mb-0">UPCOMING GIGS</h2>
-        <div class="d-flex gap-2">
-            <button class="btn btn-sonic btn-sm btn-sonic-cyan py-2">All Genres</button>
-            <button class="btn btn-sonic btn-sm btn-sonic-outline py-2">Electronic</button>
-            <button class="btn btn-sonic btn-sm btn-sonic-outline py-2">Rock</button>
-            <button class="btn btn-sonic btn-sm btn-sonic-outline py-2">Jazz</button>
-            <button class="btn btn-sonic btn-sm btn-sonic-outline py-2 border-0"><i class="bi bi-funnel-fill"></i> Filter</button>
+        <div class="d-flex gap-2 flex-wrap justify-content-end">
+            <a href="explore.php" class="btn btn-sonic btn-sm btn-sonic-cyan py-2">All Genres</a>
+            <?php
+            $stmt_genres = $pdo->query("SELECT DISTINCT genre FROM concerts WHERE genre IS NOT NULL AND genre != '' LIMIT 5");
+            while($g = $stmt_genres->fetch()) {
+                echo '<a href="explore.php?genre='.urlencode($g['genre']).'" class="btn btn-sonic btn-sm btn-sonic-outline py-2">'.htmlspecialchars($g['genre']).'</a>';
+            }
+            ?>
+            <a href="explore.php" class="btn btn-sonic btn-sm btn-sonic-outline py-2 border-0"><i class="bi bi-funnel-fill"></i> Filter</a>
         </div>
     </div>
 
@@ -118,7 +140,10 @@ $vibe_check = array_slice($featured, 1);
                 <img src="uploads/concert_posters/<?php echo $c['image']; ?>" class="rounded-3 d-none d-md-block" width="60" height="60" style="object-fit: cover;">
                 <div>
                     <h5 class="fw-800 mb-1 ls-tight text-main"><?php echo htmlspecialchars($c['title']); ?></h5>
-                    <small class="text-muted fw-600"><i class="bi bi-geo-alt-fill text-primary"></i> <?php echo htmlspecialchars($c['location']); ?></small>
+                    <div class="d-flex gap-3">
+                        <small class="text-muted fw-600"><i class="bi bi-geo-alt-fill text-primary"></i> <?php echo htmlspecialchars($c['location']); ?></small>
+                        <small class="text-primary fw-700"><i class="bi bi-clock-fill"></i> <?php echo htmlspecialchars($c['time_range'] ?? '-'); ?></small>
+                    </div>
                 </div>
             </div>
             
@@ -133,11 +158,17 @@ $vibe_check = array_slice($featured, 1);
             </div>
 
             <div>
+            <div class="d-flex gap-2">
                 <?php if($c['status'] == 'available'): ?>
                     <a href="detail.php?id=<?php echo $c['id']; ?>" class="btn btn-sonic btn-sonic-outline py-2 px-4">Book Now</a>
+                    <button class="btn btn-sonic btn-sonic-outline py-2 px-3 wishlist-btn <?php echo (isLoggedIn() && isset($c['wishlist_id']) && $c['wishlist_id']) ? 'active' : ''; ?>" 
+                            onclick="toggleWishlist(<?php echo $c['id']; ?>, this)">
+                        <i class="bi <?php echo (isLoggedIn() && isset($c['wishlist_id']) && $c['wishlist_id']) ? 'bi-heart-fill text-danger' : 'bi-heart'; ?>"></i>
+                    </button>
                 <?php else: ?>
                     <button class="btn btn-sonic btn-sonic-outline disabled py-2 px-4">Wait List</button>
                 <?php endif; ?>
+            </div>
             </div>
         </div>
         <?php endforeach; ?>
@@ -158,5 +189,27 @@ $vibe_check = array_slice($featured, 1);
 .pulse-sphere { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 250px; height: 250px; background: var(--primary); border-radius: 50%; filter: blur(60px); opacity: 0.3; animation: pulse 3s infinite alternate; }
 @keyframes pulse { from { scale: 0.8; opacity: 0.2; } to { scale: 1.2; opacity: 0.4; } }
 </style>
+
+<script>
+function toggleWishlist(concertId, btn) {
+    if (!<?php echo isLoggedIn() ? 'true' : 'false'; ?>) { window.location.href = 'login.php'; return; }
+    const formData = new FormData();
+    formData.append('concert_id', concertId);
+    fetch('wishlist_action.php', { method: 'POST', body: formData })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const icon = btn.querySelector('i');
+            if (data.action === 'added') {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill', 'text-danger');
+            } else {
+                icon.classList.remove('bi-heart-fill', 'text-danger');
+                icon.classList.add('bi-heart');
+            }
+        } else { alert(data.message); }
+    });
+}
+</script>
 
 <?php include 'includes/footer.php'; ?>

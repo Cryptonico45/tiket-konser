@@ -35,20 +35,18 @@ $basePath = $isAdminNav ? '../' : '';
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php"><i class="bi bi-grid-3x3-gap-fill"></i> Dashboard</a>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'concerts.php' ? 'active' : ''; ?>" href="concerts.php"><i class="bi bi-calendar2-event"></i> Event Konser</a>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'validations.php' ? 'active' : ''; ?>" href="validations.php"><i class="bi bi-shield-check"></i> Validasi</a>
+                    <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'promos.php' ? 'active' : ''; ?>" href="promos.php"><i class="bi bi-tags"></i> Manajemen Promo</a>
+                    <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'reviews.php' ? 'active' : ''; ?>" href="reviews.php"><i class="bi bi-chat-left-dots-fill"></i> Manajemen Ulasan</a>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'bookings.php' ? 'active' : ''; ?>" href="bookings.php"><i class="bi bi-journal-text"></i> Riwayat Pesanan</a>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'users.php' ? 'active' : ''; ?>" href="users.php"><i class="bi bi-people"></i> Manajemen User</a>
                 <?php else: ?>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php"><i class="bi bi-house-door-fill"></i> Beranda</a>
                     <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'history.php' ? 'active' : ''; ?>" href="history.php"><i class="bi bi-ticket-perforated-fill"></i> Tiket Saya</a>
-                    <a class="sidebar-link" href="#"><i class="bi bi-person-fill"></i> Profil Saya</a>
+                    <a class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'wishlist.php' ? 'active' : ''; ?>" href="wishlist.php"><i class="bi bi-heart-fill"></i> Wishlist</a>
                 <?php endif; ?>
             </nav>
 
             <div class="mt-auto px-2">
-                <div class="glass-card p-3 mb-3 border-0 bg-indigo-light bg-opacity-50">
-                    <p class="small fw-bold mb-2">Butuh Bantuan?</p>
-                    <a href="#" class="btn btn-sonic-primary btn-sm w-100 py-2" style="font-size: 0.7rem;">Hubungi CS</a>
-                </div>
                 <a class="btn btn-outline-danger w-100 rounded-pill fw-bold border-0 text-start d-flex align-items-center gap-3 py-2 px-3 mb-3" href="<?php echo $basePath; ?>logout.php">
                     <i class="bi bi-box-arrow-left"></i> Logout
                 </a>
@@ -85,8 +83,6 @@ $basePath = $isAdminNav ? '../' : '';
                 
                 <div class="collapse navbar-collapse" id="navContent">
                     <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link nav-link-sonic" href="index.php">Artists</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-sonic" href="index.php">Venues</a></li>
                         <li class="nav-item"><a class="nav-link nav-link-sonic" href="dashboard.php">Dashboard</a></li>
                         <li class="nav-item"><a class="nav-link nav-link-sonic" href="history.php">My Tickets</a></li>
                     </ul>
@@ -104,6 +100,7 @@ $basePath = $isAdminNav ? '../' : '';
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item py-2 px-4" href="dashboard.php">Dashboard</a></li>
                                 <li><a class="dropdown-item py-2 px-4" href="history.php">History Pesanan</a></li>
+                                <li><a class="dropdown-item py-2 px-4" href="wishlist.php">Wishlist Saya</a></li>
                                 <?php if(isAdmin()): ?> <li><a class="dropdown-item py-2 px-4" href="admin/dashboard.php">Admin Panel</a></li> <?php endif; ?>
                                 <li><a class="dropdown-item text-danger py-2 px-4 fw-bold border-top mt-2" href="logout.php">Keluar</a></li>
                             </ul>
@@ -121,10 +118,6 @@ $basePath = $isAdminNav ? '../' : '';
             <a class="navbar-brand fw-800 ls-tight text-white fs-4" href="index.php">The Sonic Pulse</a>
             <div class="collapse navbar-collapse d-none d-lg-block">
                 <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link nav-link-sonic" href="#">Artists</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-sonic" href="#">Venues</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-sonic" href="#">Behind-the-...</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-sonic" href="#">VIP</a></li>
                 </ul>
             </div>
             <div class="d-flex align-items-center gap-4">

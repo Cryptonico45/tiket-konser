@@ -67,18 +67,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: -200px;
         }
         .form-control-sonic {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 16px;
-            color: white;
+            color: #0f172a;
             padding: 14px 20px;
             transition: var(--transition);
         }
         .form-control-sonic:focus {
-            background: rgba(255, 255, 255, 0.08);
+            background: #ffffff;
             border-color: var(--primary);
             box-shadow: 0 0 0 4px var(--primary-glow);
-            color: white;
+            color: #0f172a;
         }
         .form-label-sonic {
             font-weight: 700;
@@ -110,16 +110,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST">
-        <div class="mb-4">
-            <label class="form-label-sonic">Email Address</label>
-            <input type="email" name="email" class="form-control form-control-sonic" placeholder="name@email.com" required>
+        <div class="mb-4 text-start">
+            <label class="form-label small fw-800 text-muted ls-tight ms-1">EMAIL ADDRESS</label>
+            <input type="email" name="email" class="form-control form-control-sonic" placeholder="Enter your email" required style="color: #0f172a !important;">
         </div>
-        <div class="mb-5">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <label class="form-label-sonic mb-0">Password</label>
-                <a href="#" class="text-primary small fw-700 text-decoration-none">Forgot Pwd?</a>
+        
+        <div class="mb-4 text-start">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-800 text-muted ls-tight ms-1">PASSWORD</label>
+                <a href="#" class="text-primary small fw-800 text-decoration-none" style="font-size: 0.70rem;">Forgot Pwd?</a>
             </div>
-            <input type="password" name="password" class="form-control form-control-sonic" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+            <input type="password" name="password" class="form-control form-control-sonic" placeholder="Enter your password" required style="color: #0f172a !important;">
         </div>
         
         <button type="submit" class="btn btn-sonic btn-sonic-primary w-100 mb-4 py-3 fs-6">Sign In Now</button>

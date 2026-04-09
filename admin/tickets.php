@@ -15,7 +15,8 @@ $stmt->execute([$concert_id]);
 $concert = $stmt->fetch();
 if (!$concert) { redirect('concerts.php'); }
 
-$success = '';
+$success = $_GET['success'] ?? '';
+$error = $_GET['error'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'] ?? '';
     $category_name = $_POST['category_name'] ?? '';
@@ -25,18 +26,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id) {
         $stmt = $pdo->prepare("UPDATE ticket_categories SET category_name=?, price=?, stock=? WHERE id=?");
         $stmt->execute([$category_name, $price, $stock, $id]);
-        $success = 'Kategori tiket diperbarui!';
+        $msg = 'Kategori tiket diperbarui!';
     } else {
         $stmt = $pdo->prepare("INSERT INTO ticket_categories (concert_id, category_name, price, stock) VALUES (?, ?, ?, ?)");
         $stmt->execute([$concert_id, $category_name, $price, $stock]);
-        $success = 'Kategori tiket baru ditambahkan!';
+        $msg = 'Kategori tiket baru ditambahkan!';
     }
+    header("Location: tickets.php?concert_id=$concert_id&success=" . urlencode($msg));
+    exit;
 }
 
 if (isset($_GET['delete'])) {
     $stmt = $pdo->prepare("DELETE FROM ticket_categories WHERE id = ?");
     $stmt->execute([$_GET['delete']]);
-    $success = 'Kategori tiket dihapus!';
+    header("Location: tickets.php?concert_id=$concert_id&success=" . urlencode('Kategori tiket dihapus!'));
+    exit;
 }
 
 $edit_data = null;
@@ -72,12 +76,29 @@ include '../includes/header.php';
     </button>
 </div>
 
-<?php if ($success): ?> 
-    <div class="alert alert-success border-0 shadow-sm rounded-4 px-4 py-3 mb-4">
-        <i class="bi bi-check-circle-fill me-2"></i> <?php echo $success; ?>
-        <button type="button" class="btn-close float-end" data-bs-dismiss="alert"></button>
-    </div> 
-<?php endif; ?>
+<!-- Notif Modal -->
+<div class="modal fade" id="notifModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+            <div class="modal-body p-5 text-center">
+                <?php if ($success): ?>
+                    <div class="stat-icon-wrapper bg-emerald-light mx-auto mb-4" style="width: 80px; height: 80px;">
+                        <i class="bi bi-check-lg display-6 text-success"></i>
+                    </div>
+                    <h4 class="fw-800 text-main mb-2">Berhasil!</h4>
+                    <p class="text-muted small mb-4"><?php echo htmlspecialchars($success); ?></p>
+                <?php elseif ($error): ?>
+                    <div class="stat-icon-wrapper bg-rose-light mx-auto mb-4" style="width: 80px; height: 80px;">
+                        <i class="bi bi-exclamation-triangle display-6 text-danger"></i>
+                    </div>
+                    <h4 class="fw-800 text-main mb-2">Opss!</h4>
+                    <p class="text-muted small mb-4"><?php echo htmlspecialchars($error); ?></p>
+                <?php endif; ?>
+                <button type="button" class="btn btn-primary w-100 py-3 rounded-pill fw-bold" data-bs-dismiss="modal">Mengerti</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="row g-4">
     <?php foreach ($categories as $cat): ?>
@@ -124,9 +145,24 @@ include '../includes/header.php';
     </div>
 </div>
 
-<?php if ($edit_data): ?>
-<script> var modal = new bootstrap.Modal(document.getElementById('ticketModal')); modal.show(); </script>
+<?php include '../includes/footer.php'; ?>
+
+<?php if ($success || $error): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = new bootstrap.Modal(document.getElementById('notifModal')); 
+    modal.show(); 
+});
+</script>
 <?php endif; ?>
 
-<?php include '../includes/footer.php'; ?>
+<?php if ($edit_data): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = new bootstrap.Modal(document.getElementById('ticketModal')); 
+    modal.show(); 
+});
+</script>
+<?php endif; ?>
+
 

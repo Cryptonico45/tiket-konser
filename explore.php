@@ -14,9 +14,19 @@ $pageTitle = "Jelajahi Konser";
 $search = $_GET['search'] ?? '';
 $genre = $_GET['genre'] ?? '';
 
+// Auto-update statuses based on current date
+$current_date = date('Y-m-d');
+$pdo->query("UPDATE concerts SET status = 'expired' WHERE DATE(date_start) < '$current_date' AND status != 'expired'");
+$pdo->query("UPDATE concerts SET status = 'available' WHERE DATE(date_start) = '$current_date' AND status = 'upcoming'");
+
 // Get All Available Concerts with optional search and genre filter
-$query = "SELECT * FROM concerts WHERE status = 'available' OR status = 'upcoming'";
-$params = [];
+$query = "
+    SELECT c.*, w.id as wishlist_id 
+    FROM concerts c 
+    LEFT JOIN wishlist w ON c.id = w.concert_id AND w.user_id = ?
+    WHERE (c.status = 'available' OR c.status = 'upcoming')
+";
+$params = [$user_id];
 
 if ($search) {
     $query .= " AND (title LIKE ? OR artist LIKE ? OR location LIKE ?)";
@@ -25,11 +35,10 @@ if ($search) {
     $params[] = "%$search%";
 }
 
-// Note: If you have a genre column in concerts table, uncomment this
-// if ($genre) {
-//     $query .= " AND genre = ?";
-//     $params[] = $genre;
-// }
+if ($genre) {
+    $query .= " AND genre = ?";
+    $params[] = $genre;
+}
 
 $query .= " ORDER BY date_start ASC";
 $stmt = $pdo->prepare($query);
@@ -52,10 +61,13 @@ include 'includes/header.php';
                 <div class="col-md-3">
                     <select name="genre" class="form-select">
                         <option value="">Semua Genre</option>
-                        <option value="Pop" <?php echo $genre == 'Pop' ? 'selected' : ''; ?>>Pop</option>
-                        <option value="Rock" <?php echo $genre == 'Rock' ? 'selected' : ''; ?>>Rock</option>
-                        <option value="Electronic" <?php echo $genre == 'Electronic' ? 'selected' : ''; ?>>Electronic</option>
-                        <option value="Jazz" <?php echo $genre == 'Jazz' ? 'selected' : ''; ?>>Jazz</option>
+                        <?php
+                        $stmt_genres = $pdo->query("SELECT DISTINCT genre FROM concerts WHERE genre IS NOT NULL AND genre != ''");
+                        while($g = $stmt_genres->fetch()) {
+                            $selected = ($genre == $g['genre']) ? 'selected' : '';
+                            echo "<option value=\"".htmlspecialchars($g['genre'])."\" $selected>".htmlspecialchars($g['genre'])."</option>";
+                        }
+                        ?>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -84,15 +96,21 @@ include 'includes/header.php';
             <div class="glass-card border-0 shadow-sm overflow-hidden h-100">
                 <div class="position-relative" style="height: 200px;">
                     <img src="uploads/concert_posters/<?php echo $c['image']; ?>" class="w-100 h-100 object-fit-cover">
-                    <div class="position-absolute top-0 end-0 m-3">
+                    <div class="position-absolute top-0 end-0 m-3 d-flex flex-column gap-2">
                         <span class="badge bg-white text-primary border-0 rounded-pill px-3 py-2 fw-800 shadow-sm small" style="font-size: 0.65rem;"><?php echo strtoupper($c['status']); ?></span>
+                        <button class="btn btn-white rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm wishlist-btn <?php echo $c['wishlist_id'] ? 'active' : ''; ?>" 
+                                style="width: 32px; height: 32px;" 
+                                onclick="toggleWishlist(<?php echo $c['id']; ?>, this)">
+                            <i class="bi <?php echo $c['wishlist_id'] ? 'bi-heart-fill text-danger' : 'bi-heart'; ?>"></i>
+                        </button>
                     </div>
                 </div>
                 <div class="p-4 d-flex flex-column h-100">
                     <h6 class="text-primary fw-800 mb-1 small text-uppercase ls-tight"><?php echo htmlspecialchars($c['artist']); ?></h6>
                     <h5 class="fw-800 mb-3 text-main" style="font-size: 1rem;"><?php echo htmlspecialchars($c['title']); ?></h5>
-                    <div class="d-flex align-items-center gap-2 text-muted small mb-4">
-                        <i class="bi bi-geo-alt-fill text-danger"></i> <?php echo htmlspecialchars($c['location']); ?>
+                    <div class="d-flex flex-column gap-1 text-muted small mb-4">
+                        <div><i class="bi bi-geo-alt-fill text-danger me-1"></i> <?php echo htmlspecialchars($c['location']); ?></div>
+                        <div><i class="bi bi-clock-fill text-primary me-1"></i> <?php echo htmlspecialchars($c['time_range'] ?? '-'); ?></div>
                     </div>
                     <div class="mt-auto">
                         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -107,5 +125,32 @@ include 'includes/header.php';
         <?php endforeach; ?>
     <?php endif; ?>
 </div>
+
+<script>
+function toggleWishlist(concertId, btn) {
+    const formData = new FormData();
+    formData.append('concert_id', concertId);
+    
+    fetch('wishlist_action.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const icon = btn.querySelector('i');
+            if (data.action === 'added') {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill', 'text-danger');
+            } else {
+                icon.classList.remove('bi-heart-fill', 'text-danger');
+                icon.classList.add('bi-heart');
+            }
+        } else {
+            alert(data.message);
+        }
+    });
+}
+</script>
 
 <?php include 'includes/footer.php'; ?>
